@@ -30,6 +30,8 @@ static void blinky_task(void* pvParameters);
 /* The PIN status */
 volatile bool g_pinSet = false;
 AT_NONCACHEABLE_SECTION_ALIGN_INIT(uint16_t dmaBuf[512], 16);
+#define TCD_QUEUE_SIZE (1U)
+AT_QUICKACCESS_SECTION_DATA_ALIGN(edma_tcd_t tcdMemoryPoolPtr[TCD_QUEUE_SIZE + 1], sizeof(edma_tcd_t));
 
 /*******************************************************************************
  * Code
@@ -122,14 +124,23 @@ static void blinky_task(void* pvParameters) {
             dmaBuf[smpI] = 256 + smpI; // CMPLD1, Off time
         }
 
-        edma_transfer_config_t transferConfig;
         // Cannot write 4 bytes at a time. Must do 2 bytes (1 register) only
         // Find a method to do variable duty cycle
+        EDMA_ResetChannel(EXAMPLE_QTMR_DMA, 0);
+        
+        edma_transfer_config_t transferConfig;
+
         EDMA_PrepareTransfer(&transferConfig, dmaBuf, 2,
-                             (uint16_t *)&BOARD_QTMR_BASEADDR->CHANNEL[BOARD_QTMR_PWM_CHANNEL].CMPLD1, 2, 2, 1024,
+                             (uint16_t *)&BOARD_QTMR_BASEADDR->CHANNEL[BOARD_QTMR_PWM_CHANNEL].CMPLD1, 2, 
+                             2, 1024,
                              kEDMA_MemoryToPeripheral);
-        EDMA_SubmitTransfer(&g_EDMA_Handle, &transferConfig);
-        EDMA_StartTransfer(&g_EDMA_Handle);
+
+        EDMA_TcdSetTransferConfig(tcdMemoryPoolPtr, &transferConfig, NULL);
+        EDMA_TcdSetModulo(tcdMemoryPoolPtr, kEDMA_ModuloDisable, kEDMA_ModuloDisable);
+        EDMA_TcdEnableInterrupts(tcdMemoryPoolPtr, kEDMA_MajorInterruptEnable);
+        EDMA_TcdEnableAutoStopRequest(tcdMemoryPoolPtr, true);
+        EDMA_InstallTCD(EXAMPLE_QTMR_DMA, 0, tcdMemoryPoolPtr);
+        EDMA_EnableChannelRequest(EXAMPLE_QTMR_DMA, 0);
 
         for (;;) {
             if (ulTaskNotifyTake(pdTRUE, 1)) {
