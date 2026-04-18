@@ -37,7 +37,8 @@ BOARD_InitPins:
 - options: {callFromInitBoot: 'true', prefix: BOARD_, coreID: core0, enableClock: 'true'}
 - pin_list:
   - {pin_num: G13, peripheral: ARM, signal: arm_trace_swo, pin_signal: GPIO_AD_B0_10, slew_rate: Fast}
-  - {pin_num: G2, peripheral: GPIO4, signal: 'gpio_io, 23', pin_signal: GPIO_EMC_23, direction: OUTPUT}
+  - {pin_num: G2, peripheral: GPIO4, signal: 'gpio_io, 23', pin_signal: GPIO_EMC_23, direction: OUTPUT, speed: MHZ_50, drive_strength: R0}
+  - {pin_num: B4, peripheral: TMR2, signal: 'TIMER, 0', pin_signal: GPIO_EMC_19, speed: MHZ_50, drive_strength: R0}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 
@@ -60,12 +61,19 @@ void BOARD_InitPins(void) {
   GPIO_PinInit(GPIO4, 23U, &USER_LED_config);
 
   IOMUXC_SetPinMux(IOMUXC_GPIO_AD_B0_10_ARM_TRACE_SWO, 0U); 
+  IOMUXC_SetPinMux(IOMUXC_GPIO_EMC_19_QTIMER2_TIMER0, 0U); 
   IOMUXC_SetPinMux(IOMUXC_GPIO_EMC_23_GPIO4_IO23, 0U); 
   IOMUXC_GPR->GPR29 = ((IOMUXC_GPR->GPR29 &
     (~(BOARD_INITPINS_IOMUXC_GPR_GPR29_GPIO_MUX4_GPIO_SEL_MASK))) 
       | IOMUXC_GPR_GPR29_GPIO_MUX4_GPIO_SEL(0x00U) 
     );
+  IOMUXC_GPR->GPR6 = ((IOMUXC_GPR->GPR6 &
+    (~(IOMUXC_GPR_GPR6_QTIMER2_TRM0_INPUT_SEL_MASK))) 
+      | IOMUXC_GPR_GPR6_QTIMER2_TRM0_INPUT_SEL(0x00U) 
+    );
   IOMUXC_SetPinConfig(IOMUXC_GPIO_AD_B0_10_ARM_TRACE_SWO, 0x90B1U); 
+  IOMUXC_SetPinConfig(IOMUXC_GPIO_EMC_19_QTIMER2_TIMER0, 0x1008U); 
+  IOMUXC_SetPinConfig(IOMUXC_GPIO_EMC_23_GPIO4_IO23, 0x1008U); 
 }
 /***********************************************************************************************************************
  * EOF

@@ -8,9 +8,10 @@
 #include "app.h"
 // Import our custom pin definitions before EVKB ones
 #include "board.h"
-#include "fsl_debug_console.h"
+#include <fsl_debug_console.h>
 #include <FreeRTOS.h>
 #include <task.h>
+#include <fsl_qtmr.h>
 
 /*******************************************************************************
  * Definitions
