@@ -12,7 +12,7 @@ package_id: MIMXRT1062DVJ6B
 mcu_data: ksdk2_0
 processor_version: 26.03.10
 pin_labels:
-- {pin_num: A3, pin_signal: GPIO_EMC_20, label: USER_LED, identifier: USER_LED}
+- {pin_num: G2, pin_signal: GPIO_EMC_23, label: USER_LED, identifier: USER_LED}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 
@@ -37,7 +37,7 @@ BOARD_InitPins:
 - options: {callFromInitBoot: 'true', prefix: BOARD_, coreID: core0, enableClock: 'true'}
 - pin_list:
   - {pin_num: G13, peripheral: ARM, signal: arm_trace_swo, pin_signal: GPIO_AD_B0_10, slew_rate: Fast}
-  - {pin_num: A3, peripheral: GPIO4, signal: 'gpio_io, 20', pin_signal: GPIO_EMC_20, direction: OUTPUT}
+  - {pin_num: G2, peripheral: GPIO4, signal: 'gpio_io, 23', pin_signal: GPIO_EMC_23, direction: OUTPUT}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 
@@ -50,17 +50,17 @@ BOARD_InitPins:
 void BOARD_InitPins(void) {
   CLOCK_EnableClock(kCLOCK_Iomuxc);           
 
-  /* GPIO configuration of USER_LED on GPIO_EMC_20 (pin A3) */
+  /* GPIO configuration of USER_LED on GPIO_EMC_23 (pin G2) */
   gpio_pin_config_t USER_LED_config = {
       .direction = kGPIO_DigitalOutput,
       .outputLogic = 0U,
       .interruptMode = kGPIO_NoIntmode
   };
-  /* Initialize GPIO functionality on GPIO_EMC_20 (pin A3) */
-  GPIO_PinInit(GPIO4, 20U, &USER_LED_config);
+  /* Initialize GPIO functionality on GPIO_EMC_23 (pin G2) */
+  GPIO_PinInit(GPIO4, 23U, &USER_LED_config);
 
   IOMUXC_SetPinMux(IOMUXC_GPIO_AD_B0_10_ARM_TRACE_SWO, 0U); 
-  IOMUXC_SetPinMux(IOMUXC_GPIO_EMC_20_GPIO4_IO20, 0U); 
+  IOMUXC_SetPinMux(IOMUXC_GPIO_EMC_23_GPIO4_IO23, 0U); 
   IOMUXC_GPR->GPR29 = ((IOMUXC_GPR->GPR29 &
     (~(BOARD_INITPINS_IOMUXC_GPR_GPR29_GPIO_MUX4_GPIO_SEL_MASK))) 
       | IOMUXC_GPR_GPR29_GPIO_MUX4_GPIO_SEL(0x00U) 

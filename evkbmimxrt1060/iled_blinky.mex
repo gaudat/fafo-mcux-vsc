@@ -28,7 +28,7 @@
          <pins_profile>
             <processor_version>26.03.10</processor_version>
             <pin_labels>
-               <pin_label pin_num="A3" pin_signal="GPIO_EMC_20" label="USER_LED" identifier="USER_LED"/>
+               <pin_label pin_num="G2" pin_signal="GPIO_EMC_23" label="USER_LED" identifier="USER_LED"/>
             </pin_labels>
             <power_domains/>
          </pins_profile>
@@ -69,7 +69,7 @@
                         <pin_feature name="slew_rate" value="Fast"/>
                      </pin_features>
                   </pin>
-                  <pin peripheral="GPIO4" signal="gpio_io, 20" pin_num="A3" pin_signal="GPIO_EMC_20">
+                  <pin peripheral="GPIO4" signal="gpio_io, 23" pin_num="G2" pin_signal="GPIO_EMC_23">
                      <pin_features>
                         <pin_feature name="direction" value="OUTPUT"/>
                      </pin_features>

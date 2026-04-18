@@ -37,22 +37,22 @@ extern "C" {
  */
 void BOARD_InitBootPins(void);
 
-#define BOARD_INITPINS_IOMUXC_GPR_GPR29_GPIO_MUX4_GPIO_SEL_MASK 0x100000U /*!< GPIO4 and GPIO9 share same IO MUX function, GPIO_MUX4 selects one GPIO function: affected bits mask */
+#define BOARD_INITPINS_IOMUXC_GPR_GPR29_GPIO_MUX4_GPIO_SEL_MASK 0x800000U /*!< GPIO4 and GPIO9 share same IO MUX function, GPIO_MUX4 selects one GPIO function: affected bits mask */
 
-/* GPIO_EMC_20 (coord A3), USER_LED */
+/* GPIO_EMC_23 (coord G2), USER_LED */
 /* Routed pin properties */
 #define BOARD_USER_LED_PERIPHERAL                                          GPIO4   /*!< Peripheral name */
 #define BOARD_USER_LED_SIGNAL                                            gpio_io   /*!< Signal name */
-#define BOARD_USER_LED_CHANNEL                                               20U   /*!< Signal channel */
+#define BOARD_USER_LED_CHANNEL                                               23U   /*!< Signal channel */
 
 /* Symbols to be used with GPIO driver */
 #define BOARD_USER_LED_GPIO                                                GPIO4   /*!< GPIO peripheral base pointer */
 #define BOARD_USER_LED_INIT_GPIO_VALUE                                        0U   /*!< GPIO output initial state */
-#define BOARD_USER_LED_GPIO_PIN                                              20U   /*!< GPIO pin number */
-#define BOARD_USER_LED_GPIO_PIN_MASK                                 (1U << 20U)   /*!< GPIO pin mask */
+#define BOARD_USER_LED_GPIO_PIN                                              23U   /*!< GPIO pin number */
+#define BOARD_USER_LED_GPIO_PIN_MASK                                 (1U << 23U)   /*!< GPIO pin mask */
 #define BOARD_USER_LED_PORT                                                GPIO4   /*!< PORT peripheral base pointer */
-#define BOARD_USER_LED_PIN                                                   20U   /*!< PORT pin number */
-#define BOARD_USER_LED_PIN_MASK                                      (1U << 20U)   /*!< PORT pin mask */
+#define BOARD_USER_LED_PIN                                                   23U   /*!< PORT pin number */
+#define BOARD_USER_LED_PIN_MASK                                      (1U << 23U)   /*!< PORT pin mask */
 
 /*!
  * @brief Configures pin routing and optionally pin electrical features.
