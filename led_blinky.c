@@ -111,13 +111,8 @@ static void blinky_task(void* pvParameters) {
     QTMR_EnableDma(BOARD_QTMR_BASEADDR, BOARD_QTMR_PWM_CHANNEL, kQTMR_ComparatorPreload2DmaEnable);
     QTMR_StartTimer(BOARD_QTMR_BASEADDR, BOARD_QTMR_PWM_CHANNEL, kQTMR_PriSrcRiseEdge);
 
-    unsigned int cnt = 0;
-
     for (;;)
     {
-        vTaskDelay(pdMS_TO_TICKS(1000));
-        ++cnt;
-        cnt %= 9;
         
         // Fill DMA buffer
         for (unsigned int smpI = 0; smpI < 256; smpI++) {
@@ -144,11 +139,6 @@ static void blinky_task(void* pvParameters) {
         EDMA_InstallTCD(EXAMPLE_QTMR_DMA, 0, tcdMemoryPoolPtr);
         EDMA_EnableChannelRequest(EXAMPLE_QTMR_DMA, 0);
 
-        for (;;) {
-            if (ulTaskNotifyTake(pdTRUE, 1)) {
-                break;
-            }
-            vTaskDelay(1);
-        }
+        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
     }
 }
