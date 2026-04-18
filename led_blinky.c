@@ -120,8 +120,10 @@ static void blinky_task(void* pvParameters) {
         cnt %= 9;
         
         // Fill DMA buffer
-        for (unsigned int smpI = 0; smpI < 512; smpI++) {
-            dmaBuf[smpI] = 256 + smpI; // CMPLD1, Off time
+        for (unsigned int smpI = 0; smpI < 256; smpI++) {
+            // 128.. 384
+            dmaBuf[2 * smpI] = 128 + smpI; // CMPLD1, Off time
+            dmaBuf[2 * smpI + 1] = 512 - dmaBuf[2 * smpI];
         }
 
         // Cannot write 4 bytes at a time. Must do 2 bytes (1 register) only
