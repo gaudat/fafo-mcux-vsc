@@ -8,6 +8,9 @@
 #include "app.h"
 // Import our custom pin definitions before EVKB ones
 #include "board.h"
+#include "fsl_debug_console.h"
+#include <FreeRTOS.h>
+#include <task.h>
 
 /*******************************************************************************
  * Definitions
@@ -16,32 +19,17 @@
 /*******************************************************************************
  * Prototypes
  ******************************************************************************/
+static void blinky_task(void* pvParameters);
 
 /*******************************************************************************
  * Variables
  ******************************************************************************/
-volatile uint32_t g_systickCounter;
 /* The PIN status */
 volatile bool g_pinSet = false;
 
 /*******************************************************************************
  * Code
  ******************************************************************************/
-void SysTick_Handler(void)
-{
-    if (g_systickCounter != 0U)
-    {
-        g_systickCounter--;
-    }
-}
-
-void SysTick_DelayTicks(uint32_t n)
-{
-    g_systickCounter = n;
-    while (g_systickCounter != 0U)
-    {
-    }
-}
 
 /*!
  * @brief Main function
@@ -51,18 +39,23 @@ int main(void)
     /* Board pin init */
     BOARD_InitHardware();
 
-    /* Set systick reload value to generate 1ms interrupt */
-    if (SysTick_Config(SystemCoreClock / 1000U))
+    if (xTaskCreate(blinky_task, "blinky", configMINIMAL_STACK_SIZE, NULL, tskIDLE_PRIORITY+1, NULL) != pdPASS)
     {
+        PRINTF("Task creation failed!.\r\n");
         while (1)
-        {
-        }
+            ;
     }
+    /* Start scheduling. */
+    vTaskStartScheduler();
+    for (;;)
+        ;
+}
 
-    while (1)
+static void blinky_task(void* pvParameters) {
+    for (;;)
     {
         /* Delay 1000 ms */
-        SysTick_DelayTicks(1000U);
+        vTaskDelay(pdMS_TO_TICKS(1000));
         if (g_pinSet)
         {
             GPIO_PinWrite(EXAMPLE_LED_GPIO, EXAMPLE_LED_GPIO_PIN, 0U);
