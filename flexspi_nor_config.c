@@ -21,7 +21,7 @@ __attribute__((section(".boot_hdr.conf"), used))
 #pragma location = ".boot_hdr.conf"
 #endif
 
-#define FLASH_DUMMY_CYCLES 0x08
+#define FLASH_DUMMY_CYCLES 0x06
 #define FLASH_DUMMY_VALUE  0x08
 
 const flexspi_nor_config_t qspiflash_config = {
