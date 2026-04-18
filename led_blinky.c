@@ -29,7 +29,7 @@ static void blinky_task(void* pvParameters);
  ******************************************************************************/
 /* The PIN status */
 volatile bool g_pinSet = false;
-AT_NONCACHEABLE_SECTION_ALIGN_INIT(uint16_t dmaBuf[2048], 16);
+AT_NONCACHEABLE_SECTION_ALIGN_INIT(uint16_t dmaBuf[512], 16);
 
 /*******************************************************************************
  * Code
@@ -55,7 +55,7 @@ int main(void)
         ;
 }
 
-__attribute__((unused)) static void fnDmaCallback(edma_handle_t *handle, void *param, bool transferDone, uint32_t tcds) {
+static void EDMA_Callback(edma_handle_t *handle, void *param, bool transferDone, uint32_t tcds) {
     BaseType_t hptw = pdFALSE;
     if (param) {
         TaskHandle_t th = (TaskHandle_t) param;
@@ -88,6 +88,16 @@ static void blinky_task(void* pvParameters) {
     DMAMUX_EnableChannel(EXAMPLE_QTMR_DMA_MUX, 0);
 #endif
 
+    edma_config_t userConfig;
+    EDMA_GetDefaultConfig(&userConfig);
+
+    EDMA_Init(EXAMPLE_QTMR_DMA, &userConfig);
+    edma_handle_t g_EDMA_Handle;
+    EDMA_CreateHandle(&g_EDMA_Handle, EXAMPLE_QTMR_DMA, 0);
+    EDMA_SetCallback(&g_EDMA_Handle, EDMA_Callback, xTaskGetCurrentTaskHandle());
+    // FreeRTOS quirk
+    NVIC_SetPriority(DMA0_DMA16_IRQn, 3);
+
     qtmr_config_t qtmrConfig;
     QTMR_GetDefaultConfig(&qtmrConfig);
     qtmrConfig.primarySource = QTMR_PRIMARY_SOURCE;
@@ -95,6 +105,9 @@ static void blinky_task(void* pvParameters) {
     // Buzzer is at TMR2 I/O 0
     QTMR_Init(BOARD_QTMR_BASEADDR, BOARD_QTMR_PWM_CHANNEL, &qtmrConfig);
     QTMR_SetupPwm(BOARD_QTMR_BASEADDR, BOARD_QTMR_PWM_CHANNEL, 1000, 50, false, QTMR_SOURCE_CLOCK);
+    QTMR_EnableDma(BOARD_QTMR_BASEADDR, BOARD_QTMR_PWM_CHANNEL, kQTMR_ComparatorPreload1DmaEnable);
+    QTMR_EnableDma(BOARD_QTMR_BASEADDR, BOARD_QTMR_PWM_CHANNEL, kQTMR_ComparatorPreload2DmaEnable);
+    QTMR_StartTimer(BOARD_QTMR_BASEADDR, BOARD_QTMR_PWM_CHANNEL, kQTMR_PriSrcRiseEdge);
 
     unsigned int cnt = 0;
 
@@ -105,13 +118,24 @@ static void blinky_task(void* pvParameters) {
         cnt %= 9;
         
         // Fill DMA buffer
-        for (unsigned int smpI = 0; smpI < 1024; smpI++) {
-            dmaBuf[2 * smpI + 1] = (cnt + 1) * 102; // CMPLD2, On time
-            dmaBuf[2 * smpI] = 1024 - dmaBuf[2 * smpI + 1]; // CMPLD1, Off time
+        for (unsigned int smpI = 0; smpI < 512; smpI++) {
+            dmaBuf[smpI] = 256 + smpI; // CMPLD1, Off time
         }
 
-        TMR2->CHANNEL[0].CMPLD1 = dmaBuf[0];
-        TMR2->CHANNEL[0].CMPLD2 = dmaBuf[1];
-        QTMR_StartTimer(BOARD_QTMR_BASEADDR, BOARD_QTMR_PWM_CHANNEL, kQTMR_PriSrcRiseEdge);
+        edma_transfer_config_t transferConfig;
+        // Cannot write 4 bytes at a time. Must do 2 bytes (1 register) only
+        // Find a method to do variable duty cycle
+        EDMA_PrepareTransfer(&transferConfig, dmaBuf, 2,
+                             (uint16_t *)&BOARD_QTMR_BASEADDR->CHANNEL[BOARD_QTMR_PWM_CHANNEL].CMPLD1, 2, 2, 1024,
+                             kEDMA_MemoryToPeripheral);
+        EDMA_SubmitTransfer(&g_EDMA_Handle, &transferConfig);
+        EDMA_StartTransfer(&g_EDMA_Handle);
+
+        for (;;) {
+            if (ulTaskNotifyTake(pdTRUE, 1)) {
+                break;
+            }
+            vTaskDelay(1);
+        }
     }
 }
