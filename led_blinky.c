@@ -12,6 +12,8 @@
 #include <FreeRTOS.h>
 #include <task.h>
 #include <fsl_qtmr.h>
+#include <fsl_dmamux.h>
+#include <fsl_edma.h>
 
 /*******************************************************************************
  * Definitions
@@ -27,6 +29,7 @@ static void blinky_task(void* pvParameters);
  ******************************************************************************/
 /* The PIN status */
 volatile bool g_pinSet = false;
+AT_NONCACHEABLE_SECTION_ALIGN_INIT(uint16_t dmaBuf[2048], 16);
 
 /*******************************************************************************
  * Code
@@ -52,9 +55,22 @@ int main(void)
         ;
 }
 
-static void blinky_task(void* pvParameters) {
-    qtmr_config_t qtmrConfig;
+__attribute__((unused)) static void fnDmaCallback(edma_handle_t *handle, void *param, bool transferDone, uint32_t tcds) {
+    BaseType_t hptw = pdFALSE;
+    if (param) {
+        TaskHandle_t th = (TaskHandle_t) param;
+        vTaskNotifyGiveFromISR(th, &hptw);
+    }
+    portYIELD_FROM_ISR(hptw);
+}
 
+static void blinky_task(void* pvParameters) {
+    for (unsigned int i = 0; i < 1024; i++) {
+        dmaBuf[2 * i] = i;
+        dmaBuf[2 * i + 1] = 1023 - i;
+    }
+
+    qtmr_config_t qtmrConfig;
     QTMR_GetDefaultConfig(&qtmrConfig);
     qtmrConfig.primarySource = kQTMR_ClockDivide_128;
 
@@ -62,23 +78,15 @@ static void blinky_task(void* pvParameters) {
 
     // Buzzer is at TMR2 I/O 0
     QTMR_Init(TMR2, kQTMR_Channel_0, &qtmrConfig);
-    QTMR_SetupPwm(TMR2, kQTMR_Channel_0, 1000, 50, false, srcClock_Hz);
+    QTMR_SetupPwm(TMR2, kQTMR_Channel_0, 128, 50, false, srcClock_Hz);
+    QTMR_StartTimer(TMR2, kQTMR_Channel_0, kQTMR_PriSrcRiseEdge);
 
     for (;;)
     {
-        /* Delay 1000 ms */
-        vTaskDelay(pdMS_TO_TICKS(1000));
-        if (g_pinSet)
-        {
-            QTMR_StartTimer(TMR2, kQTMR_Channel_0, kQTMR_PriSrcRiseEdge);
-            GPIO_PinWrite(EXAMPLE_LED_GPIO, EXAMPLE_LED_GPIO_PIN, 0U);
-            g_pinSet = false;
-        }
-        else
-        {
-            QTMR_StopTimer(TMR2, kQTMR_Channel_0);
-            GPIO_PinWrite(EXAMPLE_LED_GPIO, EXAMPLE_LED_GPIO_PIN, 1U);
-            g_pinSet = true;
+        for (unsigned int smpI = 4; smpI < 1020; smpI++) {
+            vTaskDelay(1);
+            TMR2->CHANNEL[0].CMPLD1 = dmaBuf[2 * smpI];
+            TMR2->CHANNEL[0].CMPLD2 = dmaBuf[2 * smpI + 1];
         }
     }
 }
