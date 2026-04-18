@@ -29,9 +29,18 @@ static void blinky_task(void* pvParameters);
  ******************************************************************************/
 /* The PIN status */
 volatile bool g_pinSet = false;
-AT_NONCACHEABLE_SECTION_ALIGN_INIT(uint16_t dmaBuf[512], 16);
+#define BUFFER_SAMPLE_COUNT (512U)
+// Remember to interleave
+#define DMA_BUFFER_U16_COUNT (1024U)
+AT_NONCACHEABLE_SECTION_ALIGN_INIT(uint16_t dmaBuf[2][DMA_BUFFER_U16_COUNT], 16);
+
+volatile unsigned int dmaBufReady;
+
 #define TCD_QUEUE_SIZE (1U)
 AT_QUICKACCESS_SECTION_DATA_ALIGN(edma_tcd_t tcdMemoryPoolPtr[TCD_QUEUE_SIZE + 1], sizeof(edma_tcd_t));
+
+TaskHandle_t synth_task;
+static portTASK_FUNCTION(synth_task_fn, pvParameters);
 
 /*******************************************************************************
  * Code
@@ -45,16 +54,53 @@ int main(void)
     /* Board pin init */
     BOARD_InitHardware();
 
-    if (xTaskCreate(blinky_task, "blinky", 256, NULL, tskIDLE_PRIORITY+1, NULL) != pdPASS)
+    if (xTaskCreate(blinky_task, "blinky", 256, NULL, tskIDLE_PRIORITY+2, NULL) != pdPASS)
     {
         PRINTF("Task creation failed!.\r\n");
         while (1)
             ;
     }
+
+    if (xTaskCreate(synth_task_fn, "synth", 1024, NULL, tskIDLE_PRIORITY+1, &synth_task) != pdPASS)
+    {
+        PRINTF("Task creation failed!.\r\n");
+        while (1)
+            ;
+    }
+
+
     /* Start scheduling. */
     vTaskStartScheduler();
     for (;;)
         ;
+}
+
+static portTASK_FUNCTION(synth_task_fn, pvParameters) {
+    unsigned int phase = 0;
+    uint16_t* outBuf = dmaBuf[0];
+    for (;;) {
+        unsigned int freq = xTaskGetTickCount() % pdMS_TO_TICKS(1000);
+        if ((dmaBufReady & (1 << 0)) == 0) {
+            outBuf = dmaBuf[0];
+        }
+        if ((dmaBufReady & (1 << 1)) == 0) {
+            outBuf = dmaBuf[1];
+        }
+        for (unsigned int smpI = 0; smpI < BUFFER_SAMPLE_COUNT; smpI++) {
+            // Remember to interleave
+            phase += freq;
+            phase %= 1024;
+            outBuf[2 * smpI] = phase + 128;
+            outBuf[2 * smpI + 1] = 1563 - outBuf[2 * smpI];
+        }
+        if (outBuf == dmaBuf[0]) {
+            dmaBufReady |= (1 << 0);
+        }
+        if (outBuf == dmaBuf[1]) {
+            dmaBufReady |= (1 << 1);
+        }
+        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+    }
 }
 
 static void EDMA_Callback(edma_handle_t *handle, void *param, bool transferDone, uint32_t tcds) {
@@ -111,26 +157,25 @@ static void blinky_task(void* pvParameters) {
     QTMR_EnableDma(BOARD_QTMR_BASEADDR, BOARD_QTMR_PWM_CHANNEL, kQTMR_ComparatorPreload2DmaEnable);
     QTMR_StartTimer(BOARD_QTMR_BASEADDR, BOARD_QTMR_PWM_CHANNEL, kQTMR_PriSrcRiseEdge);
 
+    uint16_t* outBuf = dmaBuf[0];
+
     for (;;)
     {
-        
-        // Fill DMA buffer
-        for (unsigned int smpI = 0; smpI < 256; smpI++) {
-            // 128.. 384
-            // Register values cannot be 0 or maximum or reloading does not work
-            dmaBuf[2 * smpI] = smpI * 4 + 128; // CMPLD1, Off time
-            dmaBuf[2 * smpI + 1] = 1562 - dmaBuf[2 * smpI];
+        if (dmaBufReady & (1 << 0)) {
+            outBuf = dmaBuf[0];
+        } else if (dmaBufReady & (1 << 1)) {
+            outBuf = dmaBuf[1];
         }
-
+        
         // Cannot write 4 bytes at a time. Must do 2 bytes (1 register) only
         // Find a method to do variable duty cycle
         EDMA_ResetChannel(EXAMPLE_QTMR_DMA, 0);
         
         edma_transfer_config_t transferConfig;
 
-        EDMA_PrepareTransfer(&transferConfig, dmaBuf, 2,
+        EDMA_PrepareTransfer(&transferConfig, outBuf, 2,
                              (uint16_t *)&BOARD_QTMR_BASEADDR->CHANNEL[BOARD_QTMR_PWM_CHANNEL].CMPLD1, 2, 
-                             2, 1024,
+                             2, 2048,
                              kEDMA_MemoryToMemory);
 
         EDMA_TcdSetTransferConfig(tcdMemoryPoolPtr, &transferConfig, NULL);
@@ -141,5 +186,17 @@ static void blinky_task(void* pvParameters) {
         EDMA_EnableChannelRequest(EXAMPLE_QTMR_DMA, 0);
 
         ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+
+        // Consume buffer
+        if (outBuf == dmaBuf[0]) {
+            dmaBufReady &= (~(1 << 0));
+        }
+        if (outBuf == dmaBuf[1]) {
+            dmaBufReady &= (~(1 << 1));
+        }
+
+        if (synth_task) {
+            xTaskNotifyGive(synth_task);
+        }
     }
 }
