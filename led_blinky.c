@@ -133,10 +133,10 @@ static void blinky_task(void* pvParameters) {
         EDMA_PrepareTransfer(&transferConfig, dmaBuf, 2,
                              (uint16_t *)&BOARD_QTMR_BASEADDR->CHANNEL[BOARD_QTMR_PWM_CHANNEL].CMPLD1, 2, 
                              2, 1024,
-                             kEDMA_MemoryToPeripheral);
+                             kEDMA_MemoryToMemory);
 
         EDMA_TcdSetTransferConfig(tcdMemoryPoolPtr, &transferConfig, NULL);
-        EDMA_TcdSetModulo(tcdMemoryPoolPtr, kEDMA_ModuloDisable, kEDMA_ModuloDisable);
+        EDMA_TcdSetModulo(tcdMemoryPoolPtr, kEDMA_ModuloDisable, kEDMA_Modulo4bytes);
         EDMA_TcdEnableInterrupts(tcdMemoryPoolPtr, kEDMA_MajorInterruptEnable);
         EDMA_TcdEnableAutoStopRequest(tcdMemoryPoolPtr, true);
         EDMA_InstallTCD(EXAMPLE_QTMR_DMA, 0, tcdMemoryPoolPtr);
