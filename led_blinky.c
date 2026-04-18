@@ -65,28 +65,53 @@ __attribute__((unused)) static void fnDmaCallback(edma_handle_t *handle, void *p
 }
 
 static void blinky_task(void* pvParameters) {
-    for (unsigned int i = 0; i < 1024; i++) {
-        dmaBuf[2 * i] = i;
-        dmaBuf[2 * i + 1] = 1023 - i;
-    }
+    // Setup DMA
+    
+#define EXAMPLE_QTMR_DMA_MUX (DMAMUX)
+#define EXAMPLE_QTMR_DMA     (DMA0)
+#define BOARD_QTMR_BASEADDR              TMR2
+#define BOARD_QTMR_PWM_CHANNEL           kQTMR_Channel_0
+#define QTMR_EDMA_REQUEST_CAPT_SOURCE  kDmaRequestMuxQTIMER2Cmpld1Timer0Cmpld2Timer1
+#define QTMR_EDMA_REQUEST_CMPLD_SOURCE kDmaRequestMuxQTIMER2Cmpld1Timer0Cmpld2Timer1
+
+/* QTMR Clock source divider for Ipg clock source, the value of two macros below should be aligned. */
+#define QTMR_PRIMARY_SOURCE       (kQTMR_ClockDivide_128)
+#define QTMR_CLOCK_SOURCE_DIVIDER (128U)
+/* The frequency of the source clock after divided. */
+#define QTMR_SOURCE_CLOCK (CLOCK_GetFreq(kCLOCK_IpgClk) / QTMR_CLOCK_SOURCE_DIVIDER)
+
+
+#if defined(FSL_FEATURE_SOC_DMAMUX_COUNT) && FSL_FEATURE_SOC_DMAMUX_COUNT
+    /* DMAMUX init */
+    DMAMUX_Init(EXAMPLE_QTMR_DMA_MUX);
+    DMAMUX_SetSource(EXAMPLE_QTMR_DMA_MUX, 0, QTMR_EDMA_REQUEST_CAPT_SOURCE);
+    DMAMUX_EnableChannel(EXAMPLE_QTMR_DMA_MUX, 0);
+#endif
 
     qtmr_config_t qtmrConfig;
     QTMR_GetDefaultConfig(&qtmrConfig);
-    qtmrConfig.primarySource = kQTMR_ClockDivide_128;
-
-    unsigned int srcClock_Hz = BOARD_BOOTCLOCKRUN_IPG_CLK_ROOT / 128;
+    qtmrConfig.primarySource = QTMR_PRIMARY_SOURCE;
 
     // Buzzer is at TMR2 I/O 0
-    QTMR_Init(TMR2, kQTMR_Channel_0, &qtmrConfig);
-    QTMR_SetupPwm(TMR2, kQTMR_Channel_0, 128, 50, false, srcClock_Hz);
-    QTMR_StartTimer(TMR2, kQTMR_Channel_0, kQTMR_PriSrcRiseEdge);
+    QTMR_Init(BOARD_QTMR_BASEADDR, BOARD_QTMR_PWM_CHANNEL, &qtmrConfig);
+    QTMR_SetupPwm(BOARD_QTMR_BASEADDR, BOARD_QTMR_PWM_CHANNEL, 1000, 50, false, QTMR_SOURCE_CLOCK);
+
+    unsigned int cnt = 0;
 
     for (;;)
     {
-        for (unsigned int smpI = 4; smpI < 1020; smpI++) {
-            vTaskDelay(1);
-            TMR2->CHANNEL[0].CMPLD1 = dmaBuf[2 * smpI];
-            TMR2->CHANNEL[0].CMPLD2 = dmaBuf[2 * smpI + 1];
+        vTaskDelay(pdMS_TO_TICKS(1000));
+        ++cnt;
+        cnt %= 9;
+        
+        // Fill DMA buffer
+        for (unsigned int smpI = 0; smpI < 1024; smpI++) {
+            dmaBuf[2 * smpI + 1] = (cnt + 1) * 102; // CMPLD2, On time
+            dmaBuf[2 * smpI] = 1024 - dmaBuf[2 * smpI + 1]; // CMPLD1, Off time
         }
+
+        TMR2->CHANNEL[0].CMPLD1 = dmaBuf[0];
+        TMR2->CHANNEL[0].CMPLD2 = dmaBuf[1];
+        QTMR_StartTimer(BOARD_QTMR_BASEADDR, BOARD_QTMR_PWM_CHANNEL, kQTMR_PriSrcRiseEdge);
     }
 }
