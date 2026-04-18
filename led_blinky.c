@@ -77,8 +77,8 @@ static void blinky_task(void* pvParameters) {
 #define QTMR_EDMA_REQUEST_CMPLD_SOURCE kDmaRequestMuxQTIMER2Cmpld1Timer0Cmpld2Timer1
 
 /* QTMR Clock source divider for Ipg clock source, the value of two macros below should be aligned. */
-#define QTMR_PRIMARY_SOURCE       (kQTMR_ClockDivide_128)
-#define QTMR_CLOCK_SOURCE_DIVIDER (128U)
+#define QTMR_PRIMARY_SOURCE       (kQTMR_ClockDivide_2)
+#define QTMR_CLOCK_SOURCE_DIVIDER (2U)
 /* The frequency of the source clock after divided. */
 #define QTMR_SOURCE_CLOCK (CLOCK_GetFreq(kCLOCK_IpgClk) / QTMR_CLOCK_SOURCE_DIVIDER)
 
@@ -117,8 +117,9 @@ static void blinky_task(void* pvParameters) {
         // Fill DMA buffer
         for (unsigned int smpI = 0; smpI < 256; smpI++) {
             // 128.. 384
-            dmaBuf[2 * smpI] = 128 + smpI; // CMPLD1, Off time
-            dmaBuf[2 * smpI + 1] = 512 - dmaBuf[2 * smpI];
+            // Register values cannot be 0 or maximum or reloading does not work
+            dmaBuf[2 * smpI] = smpI * 4 + 128; // CMPLD1, Off time
+            dmaBuf[2 * smpI + 1] = 1562 - dmaBuf[2 * smpI];
         }
 
         // Cannot write 4 bytes at a time. Must do 2 bytes (1 register) only
