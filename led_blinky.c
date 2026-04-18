@@ -5,8 +5,9 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-#include "board.h"
 #include "app.h"
+// Import our custom pin definitions before EVKB ones
+#include "board.h"
 
 /*******************************************************************************
  * Definitions
