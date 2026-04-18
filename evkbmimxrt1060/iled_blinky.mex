@@ -21,6 +21,10 @@
    </preferences>
    <tools>
       <pins name="Pins" version="17.0" enabled="true" update_project_code="true">
+         <generated_project_files>
+            <file path="../evkbmimxrt1060/led_blinky/pin_mux.c" update_enabled="true"/>
+            <file path="../evkbmimxrt1060/led_blinky/pin_mux.h" update_enabled="true"/>
+         </generated_project_files>
          <pins_profile>
             <processor_version>26.03.10</processor_version>
             <pin_labels>
@@ -75,6 +79,10 @@
          </functions_list>
       </pins>
       <clocks name="Clocks" version="20.0" enabled="true" update_project_code="true">
+         <generated_project_files>
+            <file path="../evkbmimxrt1060/clock/clock_config.c" update_enabled="true"/>
+            <file path="../evkbmimxrt1060/clock/clock_config.h" update_enabled="true"/>
+         </generated_project_files>
          <clocks_profile>
             <processor_version>26.03.10</processor_version>
          </clocks_profile>
@@ -224,6 +232,7 @@
          </clock_configurations>
       </clocks>
       <dcdx name="DCDx" version="4.0" enabled="false" update_project_code="true">
+         <generated_project_files/>
          <dcdx_profile>
             <processor_version>26.03.10</processor_version>
             <output_format>c_array</output_format>
@@ -367,6 +376,7 @@
          </dcdx_configurations>
       </dcdx>
       <periphs name="Peripherals" version="7.0" enabled="false" update_project_code="true">
+         <generated_project_files/>
          <peripherals_profile>
             <processor_version>N/A</processor_version>
          </peripherals_profile>
@@ -374,6 +384,7 @@
          <components/>
       </periphs>
       <tee name="TEE" version="2.0" enabled="false" update_project_code="true">
+         <generated_project_files/>
          <tee_profile>
             <processor_version>N/A</processor_version>
          </tee_profile>
