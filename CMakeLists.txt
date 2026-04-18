@@ -15,10 +15,16 @@ project(iled_blinky LANGUAGES C CXX ASM PROJECT_BOARD_PORT_PATH ${board_root}/${
 include(${board}/board_files.cmake)
 include(${SdkRootDirPath}/CMakeLists.txt)
 
+mcux_add_configuration(
+    CC "-DXIP_BOOT_HEADER_ENABLE=1"
+    CX "-DXIP_BOOT_HEADER_ENABLE=1"
+)
 
 mcux_add_source(
     SOURCES led_blinky.c
+    flexspi_nor_config.c
 )
+
 mcux_add_mdk_configuration(
     LD "--diag_suppress 6329"
 )

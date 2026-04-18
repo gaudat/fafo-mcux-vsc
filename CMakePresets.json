@@ -141,6 +141,29 @@
         "board": "evkbmimxrt1060",
         "PrjRootDirPath": "${fileDir}//"
       }
+    },
+    {
+      "name": "debug_1",
+      "displayName": "debug_1",
+      "generator": "Ninja",
+      "binaryDir": "${fileDir}/debug",
+      "toolchainFile": "$env{SdkRootDirPath}/mcuxsdk/cmake/toolchain/armgcc.cmake",
+      "inherits": "debug_1-env",
+      "cacheVariables": {
+        "APP_DIR": {
+          "value": "${fileDir}",
+          "type": "PATH"
+        },
+        "CMAKE_BUILD_TYPE": "debug",
+        "SdkRootDirPath": "$env{SdkRootDirPath}/mcuxsdk",
+        "CONFIG_TOOLCHAIN": "armgcc",
+        "CMAKE_RUNTIME_OUTPUT_DIRECTORY": "$env{binaryDir}",
+        "CMAKE_LIBRARY_OUTPUT_DIRECTORY": "$env{binaryDir}",
+        "CMAKE_ARCHIVE_OUTPUT_DIRECTORY": "$env{binaryDir}",
+        "WEST": "TRUE",
+        "board": "evkbmimxrt1060",
+        "core_id": "core0"
+      }
     }
   ],
   "buildPresets": [
@@ -173,6 +196,11 @@
       "name": "sdram_release",
       "displayName": "sdram_release",
       "configurePreset": "sdram_release"
+    },
+    {
+      "name": "debug_1",
+      "displayName": "debug_1",
+      "configurePreset": "debug_1"
     }
   ],
   "include": [
