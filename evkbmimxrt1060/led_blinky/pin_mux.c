@@ -13,6 +13,11 @@ mcu_data: ksdk2_0
 processor_version: 26.03.10
 pin_labels:
 - {pin_num: G2, pin_signal: GPIO_EMC_23, label: USER_LED, identifier: USER_LED}
+- {pin_num: C3, pin_signal: GPIO_EMC_36, label: BTN_1, identifier: BTN_1}
+- {pin_num: E4, pin_signal: GPIO_EMC_37, label: BTN_2, identifier: BTN_2}
+- {pin_num: D6, pin_signal: GPIO_EMC_38, label: BTN_3, identifier: BTN_3}
+- {pin_num: A13, pin_signal: GPIO_B1_09, label: BTN_4, identifier: BTN_4}
+- {pin_num: A7, pin_signal: GPIO_EMC_40, label: BTN_5, identifier: BTN_5}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 
@@ -39,6 +44,11 @@ BOARD_InitPins:
   - {pin_num: G13, peripheral: ARM, signal: arm_trace_swo, pin_signal: GPIO_AD_B0_10, slew_rate: Fast}
   - {pin_num: G2, peripheral: GPIO4, signal: 'gpio_io, 23', pin_signal: GPIO_EMC_23, direction: OUTPUT, speed: MHZ_50, drive_strength: R0}
   - {pin_num: B4, peripheral: TMR2, signal: 'TIMER, 0', pin_signal: GPIO_EMC_19, speed: MHZ_50, drive_strength: R0}
+  - {pin_num: C3, peripheral: GPIO3, signal: 'gpio_io, 22', pin_signal: GPIO_EMC_36, direction: INPUT, speed: MHZ_50, drive_strength: R0}
+  - {pin_num: E4, peripheral: GPIO3, signal: 'gpio_io, 23', pin_signal: GPIO_EMC_37, direction: INPUT, speed: MHZ_50, drive_strength: R0}
+  - {pin_num: D6, peripheral: GPIO3, signal: 'gpio_io, 24', pin_signal: GPIO_EMC_38, direction: INPUT, speed: MHZ_50, drive_strength: R0}
+  - {pin_num: A7, peripheral: GPIO3, signal: 'gpio_io, 26', pin_signal: GPIO_EMC_40, direction: INPUT, speed: MHZ_50, drive_strength: R0}
+  - {pin_num: A13, peripheral: GPIO2, signal: 'gpio_io, 25', pin_signal: GPIO_B1_09, direction: INPUT, speed: MHZ_50, drive_strength: R0}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 
@@ -51,6 +61,51 @@ BOARD_InitPins:
 void BOARD_InitPins(void) {
   CLOCK_EnableClock(kCLOCK_Iomuxc);           
 
+  /* GPIO configuration of BTN_4 on GPIO_B1_09 (pin A13) */
+  gpio_pin_config_t BTN_4_config = {
+      .direction = kGPIO_DigitalInput,
+      .outputLogic = 0U,
+      .interruptMode = kGPIO_NoIntmode
+  };
+  /* Initialize GPIO functionality on GPIO_B1_09 (pin A13) */
+  GPIO_PinInit(GPIO2, 25U, &BTN_4_config);
+
+  /* GPIO configuration of BTN_1 on GPIO_EMC_36 (pin C3) */
+  gpio_pin_config_t BTN_1_config = {
+      .direction = kGPIO_DigitalInput,
+      .outputLogic = 0U,
+      .interruptMode = kGPIO_NoIntmode
+  };
+  /* Initialize GPIO functionality on GPIO_EMC_36 (pin C3) */
+  GPIO_PinInit(GPIO3, 22U, &BTN_1_config);
+
+  /* GPIO configuration of BTN_2 on GPIO_EMC_37 (pin E4) */
+  gpio_pin_config_t BTN_2_config = {
+      .direction = kGPIO_DigitalInput,
+      .outputLogic = 0U,
+      .interruptMode = kGPIO_NoIntmode
+  };
+  /* Initialize GPIO functionality on GPIO_EMC_37 (pin E4) */
+  GPIO_PinInit(GPIO3, 23U, &BTN_2_config);
+
+  /* GPIO configuration of BTN_3 on GPIO_EMC_38 (pin D6) */
+  gpio_pin_config_t BTN_3_config = {
+      .direction = kGPIO_DigitalInput,
+      .outputLogic = 0U,
+      .interruptMode = kGPIO_NoIntmode
+  };
+  /* Initialize GPIO functionality on GPIO_EMC_38 (pin D6) */
+  GPIO_PinInit(GPIO3, 24U, &BTN_3_config);
+
+  /* GPIO configuration of BTN_5 on GPIO_EMC_40 (pin A7) */
+  gpio_pin_config_t BTN_5_config = {
+      .direction = kGPIO_DigitalInput,
+      .outputLogic = 0U,
+      .interruptMode = kGPIO_NoIntmode
+  };
+  /* Initialize GPIO functionality on GPIO_EMC_40 (pin A7) */
+  GPIO_PinInit(GPIO3, 26U, &BTN_5_config);
+
   /* GPIO configuration of USER_LED on GPIO_EMC_23 (pin G2) */
   gpio_pin_config_t USER_LED_config = {
       .direction = kGPIO_DigitalOutput,
@@ -61,8 +116,21 @@ void BOARD_InitPins(void) {
   GPIO_PinInit(GPIO4, 23U, &USER_LED_config);
 
   IOMUXC_SetPinMux(IOMUXC_GPIO_AD_B0_10_ARM_TRACE_SWO, 0U); 
+  IOMUXC_SetPinMux(IOMUXC_GPIO_B1_09_GPIO2_IO25, 0U); 
   IOMUXC_SetPinMux(IOMUXC_GPIO_EMC_19_QTIMER2_TIMER0, 0U); 
   IOMUXC_SetPinMux(IOMUXC_GPIO_EMC_23_GPIO4_IO23, 0U); 
+  IOMUXC_SetPinMux(IOMUXC_GPIO_EMC_36_GPIO3_IO22, 0U); 
+  IOMUXC_SetPinMux(IOMUXC_GPIO_EMC_37_GPIO3_IO23, 0U); 
+  IOMUXC_SetPinMux(IOMUXC_GPIO_EMC_38_GPIO3_IO24, 0U); 
+  IOMUXC_SetPinMux(IOMUXC_GPIO_EMC_40_GPIO3_IO26, 0U); 
+  IOMUXC_GPR->GPR27 = ((IOMUXC_GPR->GPR27 &
+    (~(BOARD_INITPINS_IOMUXC_GPR_GPR27_GPIO_MUX2_GPIO_SEL_MASK))) 
+      | IOMUXC_GPR_GPR27_GPIO_MUX2_GPIO_SEL(0x00U) 
+    );
+  IOMUXC_GPR->GPR28 = ((IOMUXC_GPR->GPR28 &
+    (~(BOARD_INITPINS_IOMUXC_GPR_GPR28_GPIO_MUX3_GPIO_SEL_MASK))) 
+      | IOMUXC_GPR_GPR28_GPIO_MUX3_GPIO_SEL(0x00U) 
+    );
   IOMUXC_GPR->GPR29 = ((IOMUXC_GPR->GPR29 &
     (~(BOARD_INITPINS_IOMUXC_GPR_GPR29_GPIO_MUX4_GPIO_SEL_MASK))) 
       | IOMUXC_GPR_GPR29_GPIO_MUX4_GPIO_SEL(0x00U) 
@@ -72,8 +140,13 @@ void BOARD_InitPins(void) {
       | IOMUXC_GPR_GPR6_QTIMER2_TRM0_INPUT_SEL(0x00U) 
     );
   IOMUXC_SetPinConfig(IOMUXC_GPIO_AD_B0_10_ARM_TRACE_SWO, 0x90B1U); 
+  IOMUXC_SetPinConfig(IOMUXC_GPIO_B1_09_GPIO2_IO25, 0x1008U); 
   IOMUXC_SetPinConfig(IOMUXC_GPIO_EMC_19_QTIMER2_TIMER0, 0x1008U); 
   IOMUXC_SetPinConfig(IOMUXC_GPIO_EMC_23_GPIO4_IO23, 0x1008U); 
+  IOMUXC_SetPinConfig(IOMUXC_GPIO_EMC_36_GPIO3_IO22, 0x1008U); 
+  IOMUXC_SetPinConfig(IOMUXC_GPIO_EMC_37_GPIO3_IO23, 0x1008U); 
+  IOMUXC_SetPinConfig(IOMUXC_GPIO_EMC_38_GPIO3_IO24, 0x1008U); 
+  IOMUXC_SetPinConfig(IOMUXC_GPIO_EMC_40_GPIO3_IO26, 0x1008U); 
 }
 /***********************************************************************************************************************
  * EOF

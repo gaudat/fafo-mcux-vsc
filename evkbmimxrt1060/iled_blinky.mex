@@ -29,6 +29,11 @@
             <processor_version>26.03.10</processor_version>
             <pin_labels>
                <pin_label pin_num="G2" pin_signal="GPIO_EMC_23" label="USER_LED" identifier="USER_LED"/>
+               <pin_label pin_num="C3" pin_signal="GPIO_EMC_36" label="BTN_1" identifier="BTN_1"/>
+               <pin_label pin_num="E4" pin_signal="GPIO_EMC_37" label="BTN_2" identifier="BTN_2"/>
+               <pin_label pin_num="D6" pin_signal="GPIO_EMC_38" label="BTN_3" identifier="BTN_3"/>
+               <pin_label pin_num="A13" pin_signal="GPIO_B1_09" label="BTN_4" identifier="BTN_4"/>
+               <pin_label pin_num="A7" pin_signal="GPIO_EMC_40" label="BTN_5" identifier="BTN_5"/>
             </pin_labels>
             <power_domains/>
          </pins_profile>
@@ -48,6 +53,16 @@
                      </feature>
                   </dependency>
                   <dependency resourceType="Peripheral" resourceId="TMR2" description="Peripheral TMR2 signals are routed in the Pins Tool, but the peripheral is not initialized in the Peripherals Tool." problem_level="1" source="Pins:BOARD_InitPins">
+                     <feature name="initialized" evaluation="equal">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+                  <dependency resourceType="Peripheral" resourceId="GPIO3" description="Peripheral GPIO3 signals are routed in the Pins Tool, but the peripheral is not initialized in the Peripherals Tool." problem_level="1" source="Pins:BOARD_InitPins">
+                     <feature name="initialized" evaluation="equal">
+                        <data>true</data>
+                     </feature>
+                  </dependency>
+                  <dependency resourceType="Peripheral" resourceId="GPIO2" description="Peripheral GPIO2 signals are routed in the Pins Tool, but the peripheral is not initialized in the Peripherals Tool." problem_level="1" source="Pins:BOARD_InitPins">
                      <feature name="initialized" evaluation="equal">
                         <data>true</data>
                      </feature>
@@ -83,6 +98,41 @@
                   </pin>
                   <pin peripheral="TMR2" signal="TIMER, 0" pin_num="B4" pin_signal="GPIO_EMC_19">
                      <pin_features>
+                        <pin_feature name="speed" value="MHZ_50"/>
+                        <pin_feature name="drive_strength" value="R0"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="GPIO3" signal="gpio_io, 22" pin_num="C3" pin_signal="GPIO_EMC_36">
+                     <pin_features>
+                        <pin_feature name="direction" value="INPUT"/>
+                        <pin_feature name="speed" value="MHZ_50"/>
+                        <pin_feature name="drive_strength" value="R0"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="GPIO3" signal="gpio_io, 23" pin_num="E4" pin_signal="GPIO_EMC_37">
+                     <pin_features>
+                        <pin_feature name="direction" value="INPUT"/>
+                        <pin_feature name="speed" value="MHZ_50"/>
+                        <pin_feature name="drive_strength" value="R0"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="GPIO3" signal="gpio_io, 24" pin_num="D6" pin_signal="GPIO_EMC_38">
+                     <pin_features>
+                        <pin_feature name="direction" value="INPUT"/>
+                        <pin_feature name="speed" value="MHZ_50"/>
+                        <pin_feature name="drive_strength" value="R0"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="GPIO3" signal="gpio_io, 26" pin_num="A7" pin_signal="GPIO_EMC_40">
+                     <pin_features>
+                        <pin_feature name="direction" value="INPUT"/>
+                        <pin_feature name="speed" value="MHZ_50"/>
+                        <pin_feature name="drive_strength" value="R0"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="GPIO2" signal="gpio_io, 25" pin_num="A13" pin_signal="GPIO_B1_09">
+                     <pin_features>
+                        <pin_feature name="direction" value="INPUT"/>
                         <pin_feature name="speed" value="MHZ_50"/>
                         <pin_feature name="drive_strength" value="R0"/>
                      </pin_features>

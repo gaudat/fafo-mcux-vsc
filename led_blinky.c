@@ -18,6 +18,35 @@
 /*******************************************************************************
  * Definitions
  ******************************************************************************/
+struct Synth_NCO {
+    unsigned int phase;
+    int phase_incr;
+};
+
+void Synth_NCO_Run(struct Synth_NCO* const self) {
+    self->phase += self->phase_incr;
+}
+
+struct Synth_Osc {
+    unsigned int phase;
+    uint8_t volume;
+    int sample;
+};
+
+void Synth_Osc_Run(struct Synth_Osc* const self) {
+    uint16_t usePhase = self->phase & 0xFFFF;
+    usePhase >>= 8;
+    // Nominal: Volume 128 = Amplitude 512
+    if (usePhase < 0x40) {
+        self->sample = 4 * self->volume * usePhase / 0x40;
+    } else if (usePhase < 0x80) {
+        self->sample = 4 * self->volume * (0x80 - usePhase) / 0x40;
+    } else if (usePhase < 0xC0) {
+        self->sample = -4 * self->volume * (usePhase - 0x80) / 0x40;
+    } else {
+        self->sample = (-4 * self->volume) + 4 * self->volume * (usePhase - 0xC0) / 0x40;
+    }
+}
 
 /*******************************************************************************
  * Prototypes
@@ -76,21 +105,59 @@ int main(void)
 }
 
 static portTASK_FUNCTION(synth_task_fn, pvParameters) {
-    unsigned int phase = 0;
     uint16_t* outBuf = dmaBuf[0];
+    struct Synth_NCO nco1;
+    struct Synth_Osc osc1;
+    osc1.volume = 128;
+    struct Synth_NCO nco2;
+    struct Synth_Osc osc2;
+    osc2.volume = 128;
     for (;;) {
-        unsigned int freq = xTaskGetTickCount() % pdMS_TO_TICKS(1000);
+        unsigned int keys = 1;
+        
+        if (GPIO_PinRead(BOARD_BTN_1_GPIO, BOARD_BTN_1_GPIO_PIN) == 0) {
+            keys += 1;
+        }
+        if (GPIO_PinRead(BOARD_BTN_2_GPIO, BOARD_BTN_2_GPIO_PIN) == 0) {
+            keys += 2;
+        }
+        if (GPIO_PinRead(BOARD_BTN_3_GPIO, BOARD_BTN_3_GPIO_PIN) == 0) {
+            keys += 4;
+        }
+        if (GPIO_PinRead(BOARD_BTN_4_GPIO, BOARD_BTN_4_GPIO_PIN) == 0) {
+            keys += 8;
+        }
+        if (GPIO_PinRead(BOARD_BTN_5_GPIO, BOARD_BTN_5_GPIO_PIN) == 0) {
+            keys += 16;
+        }
+
         if ((dmaBufReady & (1 << 0)) == 0) {
             outBuf = dmaBuf[0];
         }
         if ((dmaBufReady & (1 << 1)) == 0) {
             outBuf = dmaBuf[1];
         }
+
         for (unsigned int smpI = 0; smpI < BUFFER_SAMPLE_COUNT; smpI++) {
+            nco1.phase_incr = xTaskGetTickCount() % 2048;
+            Synth_NCO_Run(&nco1);
+            osc1.phase = nco1.phase;
+            Synth_Osc_Run(&osc1);
+            nco2.phase_incr = keys * 256 + osc1.sample;
+            Synth_NCO_Run(&nco2);
+            osc2.phase = nco2.phase;
+            Synth_Osc_Run(&osc2);
+            int smp = osc2.sample;
+            smp += 512;
+            if (smp < 0) {
+                smp = 0;
+            }
+            if (smp > 1023) {
+                smp = 1023;
+            }
+            smp += 128;
             // Remember to interleave
-            phase += freq;
-            phase %= 1024;
-            outBuf[2 * smpI] = phase + 128;
+            outBuf[2 * smpI] = smp + 128;
             outBuf[2 * smpI + 1] = 1563 - outBuf[2 * smpI];
         }
         if (outBuf == dmaBuf[0]) {

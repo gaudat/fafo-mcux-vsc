@@ -37,6 +37,8 @@ extern "C" {
  */
 void BOARD_InitBootPins(void);
 
+#define BOARD_INITPINS_IOMUXC_GPR_GPR27_GPIO_MUX2_GPIO_SEL_MASK 0x02000000U /*!< GPIO2 and GPIO7 share same IO MUX function, GPIO_MUX2 selects one GPIO function: affected bits mask */
+#define BOARD_INITPINS_IOMUXC_GPR_GPR28_GPIO_MUX3_GPIO_SEL_MASK 0x05C00000U /*!< GPIO3 and GPIO8 share same IO MUX function, GPIO_MUX3 selects one GPIO function: affected bits mask */
 #define BOARD_INITPINS_IOMUXC_GPR_GPR29_GPIO_MUX4_GPIO_SEL_MASK 0x800000U /*!< GPIO4 and GPIO9 share same IO MUX function, GPIO_MUX4 selects one GPIO function: affected bits mask */
 
 /* GPIO_EMC_23 (coord G2), USER_LED */
@@ -53,6 +55,76 @@ void BOARD_InitBootPins(void);
 #define BOARD_USER_LED_PORT                                                GPIO4   /*!< PORT peripheral base pointer */
 #define BOARD_USER_LED_PIN                                                   23U   /*!< PORT pin number */
 #define BOARD_USER_LED_PIN_MASK                                      (1U << 23U)   /*!< PORT pin mask */
+
+/* GPIO_EMC_36 (coord C3), BTN_1 */
+/* Routed pin properties */
+#define BOARD_BTN_1_PERIPHERAL                                             GPIO3   /*!< Peripheral name */
+#define BOARD_BTN_1_SIGNAL                                               gpio_io   /*!< Signal name */
+#define BOARD_BTN_1_CHANNEL                                                  22U   /*!< Signal channel */
+
+/* Symbols to be used with GPIO driver */
+#define BOARD_BTN_1_GPIO                                                   GPIO3   /*!< GPIO peripheral base pointer */
+#define BOARD_BTN_1_GPIO_PIN                                                 22U   /*!< GPIO pin number */
+#define BOARD_BTN_1_GPIO_PIN_MASK                                    (1U << 22U)   /*!< GPIO pin mask */
+#define BOARD_BTN_1_PORT                                                   GPIO3   /*!< PORT peripheral base pointer */
+#define BOARD_BTN_1_PIN                                                      22U   /*!< PORT pin number */
+#define BOARD_BTN_1_PIN_MASK                                         (1U << 22U)   /*!< PORT pin mask */
+
+/* GPIO_EMC_37 (coord E4), BTN_2 */
+/* Routed pin properties */
+#define BOARD_BTN_2_PERIPHERAL                                             GPIO3   /*!< Peripheral name */
+#define BOARD_BTN_2_SIGNAL                                               gpio_io   /*!< Signal name */
+#define BOARD_BTN_2_CHANNEL                                                  23U   /*!< Signal channel */
+
+/* Symbols to be used with GPIO driver */
+#define BOARD_BTN_2_GPIO                                                   GPIO3   /*!< GPIO peripheral base pointer */
+#define BOARD_BTN_2_GPIO_PIN                                                 23U   /*!< GPIO pin number */
+#define BOARD_BTN_2_GPIO_PIN_MASK                                    (1U << 23U)   /*!< GPIO pin mask */
+#define BOARD_BTN_2_PORT                                                   GPIO3   /*!< PORT peripheral base pointer */
+#define BOARD_BTN_2_PIN                                                      23U   /*!< PORT pin number */
+#define BOARD_BTN_2_PIN_MASK                                         (1U << 23U)   /*!< PORT pin mask */
+
+/* GPIO_EMC_38 (coord D6), BTN_3 */
+/* Routed pin properties */
+#define BOARD_BTN_3_PERIPHERAL                                             GPIO3   /*!< Peripheral name */
+#define BOARD_BTN_3_SIGNAL                                               gpio_io   /*!< Signal name */
+#define BOARD_BTN_3_CHANNEL                                                  24U   /*!< Signal channel */
+
+/* Symbols to be used with GPIO driver */
+#define BOARD_BTN_3_GPIO                                                   GPIO3   /*!< GPIO peripheral base pointer */
+#define BOARD_BTN_3_GPIO_PIN                                                 24U   /*!< GPIO pin number */
+#define BOARD_BTN_3_GPIO_PIN_MASK                                    (1U << 24U)   /*!< GPIO pin mask */
+#define BOARD_BTN_3_PORT                                                   GPIO3   /*!< PORT peripheral base pointer */
+#define BOARD_BTN_3_PIN                                                      24U   /*!< PORT pin number */
+#define BOARD_BTN_3_PIN_MASK                                         (1U << 24U)   /*!< PORT pin mask */
+
+/* GPIO_EMC_40 (coord A7), BTN_5 */
+/* Routed pin properties */
+#define BOARD_BTN_5_PERIPHERAL                                             GPIO3   /*!< Peripheral name */
+#define BOARD_BTN_5_SIGNAL                                               gpio_io   /*!< Signal name */
+#define BOARD_BTN_5_CHANNEL                                                  26U   /*!< Signal channel */
+
+/* Symbols to be used with GPIO driver */
+#define BOARD_BTN_5_GPIO                                                   GPIO3   /*!< GPIO peripheral base pointer */
+#define BOARD_BTN_5_GPIO_PIN                                                 26U   /*!< GPIO pin number */
+#define BOARD_BTN_5_GPIO_PIN_MASK                                    (1U << 26U)   /*!< GPIO pin mask */
+#define BOARD_BTN_5_PORT                                                   GPIO3   /*!< PORT peripheral base pointer */
+#define BOARD_BTN_5_PIN                                                      26U   /*!< PORT pin number */
+#define BOARD_BTN_5_PIN_MASK                                         (1U << 26U)   /*!< PORT pin mask */
+
+/* GPIO_B1_09 (coord A13), BTN_4 */
+/* Routed pin properties */
+#define BOARD_BTN_4_PERIPHERAL                                             GPIO2   /*!< Peripheral name */
+#define BOARD_BTN_4_SIGNAL                                               gpio_io   /*!< Signal name */
+#define BOARD_BTN_4_CHANNEL                                                  25U   /*!< Signal channel */
+
+/* Symbols to be used with GPIO driver */
+#define BOARD_BTN_4_GPIO                                                   GPIO2   /*!< GPIO peripheral base pointer */
+#define BOARD_BTN_4_GPIO_PIN                                                 25U   /*!< GPIO pin number */
+#define BOARD_BTN_4_GPIO_PIN_MASK                                    (1U << 25U)   /*!< GPIO pin mask */
+#define BOARD_BTN_4_PORT                                                   GPIO2   /*!< PORT peripheral base pointer */
+#define BOARD_BTN_4_PIN                                                      25U   /*!< PORT pin number */
+#define BOARD_BTN_4_PIN_MASK                                         (1U << 25U)   /*!< PORT pin mask */
 
 /*!
  * @brief Configures pin routing and optionally pin electrical features.
